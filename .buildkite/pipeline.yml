@@ -3,8 +3,9 @@ steps:
   - label: ":debian: Build & Package & Test (amd64)"
     key: build-amd64
     command: ".buildkite/build.sh"
-    agents:
-      queue: "default"
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+      TARGET_ARCH: amd64
     artifact_paths:
       - "build-jammy/*"
 
@@ -12,15 +13,19 @@ steps:
   # arm64 debs to install. The architecture-independent (_all.deb) packages are
   # built by both legs; whichever lands second in the publish step's download
   # wins, which is fine as they only differ by build timestamp.
-  - label: ":debian: Build & Package & Test (arm64)"
+  # The arm64 build is emulated, so it leaves the tests to amd64.
+  - label: ":debian: Build & Package (arm64)"
     key: build-arm64
     command: ".buildkite/build.sh"
-    agents:
-      queue: "default_arm64"
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+      TARGET_ARCH: arm64
+      DEB_BUILD_OPTIONS: nocheck
     artifact_paths:
       - "build-jammy/*"
 
   - label: ":debian: Publish deb"
+    branches: "kx-*"
     depends_on:
       - build-amd64
       - build-arm64

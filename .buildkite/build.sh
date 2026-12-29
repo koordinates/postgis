@@ -49,6 +49,8 @@ echo "--- Building debian package ..."
 # Uses a docker volume for ccache
 time docker run \
   --name "${BUILD_CONTAINER}" \
+  --platform "linux/${TARGET_ARCH:-amd64}" \
+  -e DEB_BUILD_OPTIONS \
   -v "$(pwd):/kx/source" \
   -v "ccache:/ccache" \
   -e CCACHE_DIR=/ccache \
